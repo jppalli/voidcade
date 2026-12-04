@@ -1079,6 +1079,11 @@ body {
   background: radial-gradient(circle at 50% 20%, rgba(255,248,239,0.22), transparent 62%), #f3e6d8;
 }
 
+.minesweeper-art {
+  display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 20%, rgba(255,255,255,0.18), transparent 62%), #008080;
+}
+.ms-draw { height: 62%; width: auto; aspect-ratio: 1 / 1; image-rendering: pixelated; box-shadow: 0 0 0 2px #000, 6px 6px 0 rgba(0,0,0,0.35); }
 .dominoku-art {
   display: grid; place-items: center;
   background: radial-gradient(circle at 50% 20%, rgba(255,255,255,0.6), transparent 62%), #f1efe9;
