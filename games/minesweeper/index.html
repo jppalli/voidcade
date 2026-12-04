@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#008080" />
+    <meta name="description" content="Classic Minesweeper in pixel art. Three boards, chording, best times and retro sound." />
+    <title>Minesweeper</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23c0c0c0'/%3E%3Cpath fill='%23000' d='M7 1h2v14H7zM1 7h14v2H1zM4 4h8v8H4zM3 5h10v6H3zM5 3h6v10H5z'/%3E%3Crect x='5' y='5' width='2' height='2' fill='%23fff'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <main class="desk">
+      <div class="stack">
+        <div class="board-col">
+        <div class="wrap" id="wrap">
+          <canvas
+            id="game"
+            tabindex="0"
+            aria-label="Minesweeper board. Arrow keys move, Enter opens a cell, F flags it, N starts a new game."
+          ></canvas>
+        </div>
+        <p class="statusbar" id="statusbar"><span id="msg"></span></p>
+        </div>
+        <aside class="side">
+        <div class="controls" id="controls">
+          <div class="modes" id="modes" role="group" aria-label="Difficulty">
+            <button class="win-btn" type="button" data-mode="beginner">BEGINNER</button>
+            <button class="win-btn" type="button" data-mode="intermediate">INTERMEDIATE</button>
+            <button class="win-btn" type="button" data-mode="expert">EXPERT</button>
+          </div>
+          <button class="win-btn" type="button" id="flagMode" aria-pressed="false">FLAG: OFF</button>
+          <button class="win-btn" type="button" id="sound" aria-pressed="true">SOUND: ON</button>
+          <button class="win-btn" type="button" id="best">BEST TIMES</button>
+        </div>
+        <p class="hint" id="hint">
+          <span class="mouse-only">CLICK: OPEN / RIGHT-CLICK: FLAG / MIDDLE-CLICK A NUMBER: CHORD</span>
+          <span class="touch-only">TAP: OPEN / HOLD: FLAG / TAP A NUMBER: CHORD</span>
+        </p>
+        </aside>
+      </div>
+    </main>
+    <div class="sr-only" id="live" aria-live="polite"></div>
+
+    <dialog class="win" id="bestDialog" aria-labelledby="bestTitle">
+      <div class="win-title">
+        <span id="bestTitle">FASTEST MINE SWEEPERS</span>
+        <button type="button" class="win-x" data-close aria-label="Close">X</button>
+      </div>
+      <div class="win-body">
+        <table class="best-table">
+          <thead>
+            <tr><th scope="col">BOARD</th><th scope="col">BEST</th><th scope="col">WON</th></tr>
+          </thead>
+          <tbody id="bestBody"></tbody>
+        </table>
+        <div class="win-actions">
+          <button type="button" class="win-btn" id="clearStats">RESET</button>
+          <button type="button" class="win-btn" data-close>OK</button>
+        </div>
+      </div>
+    </dialog>
+    <noscript>Minesweeper needs JavaScript.</noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

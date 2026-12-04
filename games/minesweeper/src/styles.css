@@ -1,0 +1,154 @@
+@font-face {
+  font-family: 'Press Start 2P';
+  src: url('./assets/press-start-2p-latin-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --gray: #c0c0c0;
+  --dark: #808080;
+  --light: #ffffff;
+  --black: #0a0a0a;
+  --teal: #008080;
+  /* Screen pixels per game pixel. The script keeps this up to date. */
+  --px: 2px;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; background: var(--teal); color: #000; }
+
+body {
+  font-family: 'Press Start 2P', ui-monospace, 'Courier New', monospace;
+  font-size: 10px;
+  line-height: 1.6;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  text-transform: uppercase;
+}
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.desk { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 12px; }
+.stack { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 100%; }
+.board-col, .side { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 100%; min-width: 0; }
+
+.wrap { max-width: 100%; overflow: auto; line-height: 0; }
+canvas {
+  display: block;
+  image-rendering: pixelated;
+  /* Pages can still pan when the board is wider than the screen. */
+  touch-action: pan-x pan-y;
+  outline: none;
+}
+canvas:focus-visible { outline: 2px dotted #fff; outline-offset: 4px; }
+
+/* ---- Windows 95 style bevels, drawn with shadows ---- */
+.statusbar {
+  margin: 0;
+  padding: 7px 8px 5px;
+  background: var(--gray);
+  font-size: 9px;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  box-shadow: inset 1px 1px var(--dark), inset -1px -1px var(--light), inset 2px 2px var(--black), inset -2px -2px #dfdfdf;
+}
+
+.controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 660px; }
+.modes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+.win-btn {
+  font: inherit;
+  font-size: 9px;
+  color: #000;
+  background: var(--gray);
+  border: 0;
+  border-radius: 0;
+  padding: 9px 10px 7px;
+  cursor: pointer;
+  text-transform: uppercase;
+  box-shadow: inset -1px -1px var(--black), inset 1px 1px var(--light), inset -2px -2px var(--dark), inset 2px 2px #dfdfdf;
+}
+.win-btn:active,
+.win-btn[aria-pressed='true'] {
+  padding: 10px 9px 6px 11px;
+  box-shadow: inset -1px -1px var(--light), inset 1px 1px var(--black), inset -2px -2px #dfdfdf, inset 2px 2px var(--dark);
+}
+.win-btn:focus-visible { outline: 1px dotted #000; outline-offset: -5px; }
+.win-btn[aria-pressed='true'] { background: #d4d0c8; }
+
+.hint { margin: 0; max-width: 560px; text-align: center; font-size: 8px; line-height: 1.7; color: #fff; text-shadow: 1px 1px 0 #004a4a; }
+.touch-only { display: none; }
+@media (pointer: coarse) {
+  .mouse-only { display: none; }
+  .touch-only { display: inline; }
+}
+
+/* On wide screens the options sit beside the window, so the board can be bigger. */
+@media (min-width: 900px) {
+  .stack { flex-direction: row; align-items: flex-start; gap: 20px; }
+  .board-col { align-items: flex-start; }
+  .side { width: 220px; align-items: stretch; }
+  .controls, .modes { flex-direction: column; flex-wrap: nowrap; align-items: stretch; max-width: none; }
+  .win-btn { text-align: center; }
+  .hint { text-align: left; max-width: none; }
+}
+
+/* ---- dialog ---- */
+.win {
+  padding: 0;
+  border: 0;
+  background: var(--gray);
+  color: #000;
+  font: inherit;
+  width: min(92vw, 440px);
+  box-shadow: inset -1px -1px var(--black), inset 1px 1px #dfdfdf, inset -2px -2px var(--dark), inset 2px 2px var(--light), 6px 6px 0 rgba(0, 0, 0, 0.35);
+}
+.win::backdrop { background: rgba(0, 48, 48, 0.55); }
+.win-title {
+  display: flex; justify-content: space-between; align-items: center;
+  margin: 4px; padding: 4px 4px 3px 8px;
+  color: #fff; font-size: 9px;
+  background: linear-gradient(90deg, #000080, #1084d0);
+}
+.win-x {
+  font: inherit; font-size: 9px; width: 18px; height: 16px; padding: 3px 0 0; color: #000; background: var(--gray); border: 0; cursor: pointer;
+  box-shadow: inset -1px -1px var(--black), inset 1px 1px var(--light), inset -2px -2px var(--dark), inset 2px 2px #dfdfdf;
+}
+.win-body { padding: 14px 16px 16px; }
+.best-table { width: 100%; border-collapse: collapse; font-size: 9px; line-height: 1.4; }
+.best-table th, .best-table td { padding: 8px 4px 6px; text-align: left; border-bottom: 2px solid var(--dark); }
+.best-table thead th { color: #444; font-weight: normal; }
+.best-table td:nth-child(n+2), .best-table thead th:nth-child(n+2) { text-align: right; }
+.best-table tbody th { font-weight: normal; }
+.win-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+/* ---- motion ---- */
+.wrap.shake canvas { animation: shake 0.44s steps(1, end); }
+@keyframes shake {
+  0%   { transform: translate(0, 0); }
+  12%  { transform: translate(calc(var(--px) * -3), calc(var(--px) * 2)); }
+  25%  { transform: translate(calc(var(--px) * 3), calc(var(--px) * -2)); }
+  38%  { transform: translate(calc(var(--px) * -2), calc(var(--px) * -2)); }
+  50%  { transform: translate(calc(var(--px) * 2), calc(var(--px) * 2)); }
+  65%  { transform: translate(calc(var(--px) * -1), calc(var(--px) * 1)); }
+  80%  { transform: translate(calc(var(--px) * 1), 0); }
+  100% { transform: translate(0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wrap.shake canvas { animation: none; }
+}
+
+@media (max-width: 520px) {
+  body { font-size: 9px; }
+  .win-btn { font-size: 8px; padding: 9px 8px 7px; }
+  .hint { font-size: 7px; }
+  .statusbar { font-size: 8px; }
+}
