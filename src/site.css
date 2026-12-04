@@ -1083,7 +1083,7 @@ body {
   display: grid; place-items: center;
   background: radial-gradient(circle at 50% 20%, rgba(255,255,255,0.6), transparent 62%), #f1efe9;
 }
-.dk-draw { width: 56%; height: 56%; }
+.dk-draw { width: 68%; height: 68%; }
 .kd-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
