@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#e4002b" />
+    <meta name="description" content="KitKat Break Time: drag the bars onto the tray, fill rows and columns and snap them." />
+    <title>KitKat Break Time</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23e4002b'/%3E%3Cg fill='%237c4424'%3E%3Crect x='12' y='12' width='9' height='40' rx='2'/%3E%3Crect x='23' y='12' width='9' height='40' rx='2'/%3E%3Crect x='34' y='12' width='9' height='40' rx='2'/%3E%3Crect x='45' y='12' width='9' height='40' rx='2'/%3E%3C/g%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <div id="app" data-screen="home">
+      <canvas id="stage" tabindex="0"></canvas>
+
+      <section id="home" class="screen home" aria-labelledby="logo">
+        <div class="stripes" aria-hidden="true"></div>
+        <header class="home-top">
+          <span class="wordmark" aria-label="KitKat"><span>KitKat</span></span>
+          <div class="tools">
+            <button id="menuSound" class="icon-btn" type="button" aria-pressed="true"></button>
+            <button id="menuLang" class="icon-btn text" type="button"></button>
+          </div>
+        </header>
+        <div class="home-main">
+          <div class="home-copy">
+            <p id="kicker" class="kicker"></p>
+            <h1 id="logo" class="home-title">Break<br />Time</h1>
+            <p id="tagline" class="home-sub"></p>
+            <div class="cta">
+              <button id="playTimed" class="btn light xl" type="button"><span id="playTimedL"></span><i class="arrow" aria-hidden="true"></i></button>
+              <button id="playEndless" class="btn ghost xl" type="button"><span id="playEndlessL"></span></button>
+            </div>
+            <p id="homeBest" class="home-best"></p>
+          </div>
+          <div class="home-art" aria-hidden="true">
+            <div class="halo"></div>
+            <canvas id="hero"></canvas>
+          </div>
+        </div>
+        <p id="legal" class="legal"></p>
+      </section>
+
+      <section id="hud" class="screen hud">
+        <header class="bar" id="bar">
+          <button id="back" class="icon-btn" type="button">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg>
+          </button>
+          <div class="stats">
+            <div class="stat"><small id="scoreL"></small><b id="score">0</b></div>
+            <div class="stat" id="timerBox"><small id="timeL"></small><b id="time">2:00</b></div>
+            <div class="stat dim"><small id="bestL"></small><b id="best">0</b></div>
+          </div>
+          <button id="hudSound" class="icon-btn" type="button" aria-pressed="true"></button>
+        </header>
+        <div class="subbar" id="subbar">
+          <span class="breaks" id="breaksBox">
+            <small id="breaksL"></small><span id="breakIcons" class="break-icons" role="img"></span>
+            <span id="breakNote" class="break-note" aria-hidden="true"></span>
+          </span>
+          <span id="combo" class="combo"></span>
+        </div>
+        <p id="hint" class="hint"></p>
+      </section>
+
+      <section id="result" class="overlay" role="dialog" aria-modal="true" aria-labelledby="resTitle" hidden>
+        <div class="sheet">
+          <div class="res-hero">
+            <p id="resKicker" class="kicker"></p>
+            <h2 id="resTitle"></h2>
+            <p class="res-score"><b id="resScore">0</b></p>
+            <p id="resNew" class="res-new" hidden></p>
+          </div>
+          <div class="res-body">
+            <ul id="resStats" class="res-stats"></ul>
+            <div class="res-actions">
+              <button id="resAgain" class="btn primary" type="button"></button>
+              <button id="resShare" class="btn ghost" type="button"></button>
+              <button id="resMenu" class="btn ghost" type="button"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="sr-only" id="live" aria-live="polite" aria-atomic="true"></div>
+    </div>
+    <noscript>Break Time needs JavaScript.</noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
