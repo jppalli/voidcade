@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#c8102e" />
+    <meta name="description" content="Campari Mixology: aprendé los clásicos con Campari sirviéndolos. Mantené la botella para llenar el vaso hasta cada línea." />
+    <title>Campari Mixology</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23c8102e'/%3E%3Cpath d='M14 16h36L34 36v12h9v4H21v-4h9V36z' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linejoin='miter'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <div id="app" data-screen="home">
+      <canvas id="stage" tabindex="0"></canvas>
+
+      <section id="home" class="screen home" aria-labelledby="logo">
+        <div class="home-bg" aria-hidden="true"><span>1860</span></div>
+        <header class="home-top">
+          <span class="wordmark">CAMPARI</span>
+          <div class="tools">
+            <button id="menuSound" class="icon-btn" type="button" aria-pressed="true"></button>
+            <button id="menuLang" class="icon-btn text" type="button"></button>
+          </div>
+        </header>
+        <div class="home-main">
+          <div class="home-copy">
+            <p id="homeKicker" class="kicker"></p>
+            <h1 id="logo" class="home-title">Mixology</h1>
+            <p id="tagline" class="home-sub"></p>
+            <button id="play" class="btn light xl" type="button"><span id="playLabel"></span><i class="arrow" aria-hidden="true"></i></button>
+            <p id="homeRank" class="home-rank"></p>
+          </div>
+          <div class="home-art" aria-hidden="true">
+            <div class="halo"></div>
+            <canvas id="heroGlass"></canvas>
+          </div>
+        </div>
+        <p id="disclaimer" class="legal"></p>
+      </section>
+
+      <section id="menu" class="screen menu" aria-labelledby="pickTitle">
+        <div class="menu-inner">
+          <header class="pick-head">
+            <button id="pickBack" class="icon-btn" type="button" aria-label="Back">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg>
+            </button>
+            <h2 id="pickTitle"></h2>
+            <div class="rank" id="rankBox">
+              <div class="rank-text">
+                <small id="rankLabel"></small>
+                <b id="rankName"></b>
+              </div>
+              <div class="rank-bar"><i id="rankFill"></i></div>
+              <span id="rankSub"></span>
+            </div>
+          </header>
+
+          <div class="modes" id="modes" role="radiogroup" aria-label="Mode">
+            <button class="mode" type="button" role="radio" data-mode="guided" aria-checked="true">
+              <b id="mGuidedT"></b><small id="mGuidedS"></small>
+            </button>
+            <button class="mode" type="button" role="radio" data-mode="memory" aria-checked="false">
+              <b id="mMemoryT"></b><small id="mMemoryS"></small>
+            </button>
+          </div>
+
+          <ul id="cards" class="tiles"></ul>
+        </div>
+      </section>
+
+      <section id="hud" class="screen hud">
+        <header class="bar">
+          <button id="back" class="icon-btn" type="button" aria-label="Menu">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg>
+          </button>
+          <h2 id="barTitle" class="bar-title"></h2>
+          <div class="tools">
+            <button id="hudSound" class="icon-btn" type="button" aria-pressed="true"></button>
+          </div>
+        </header>
+
+        <aside id="ticket" class="ticket">
+          <div class="t-head">
+            <span class="t-no"><small id="tOrderL"></small><b id="tNo"></b></span>
+            <div class="t-title">
+              <h2 id="recipeName"></h2>
+              <p id="recipeSub"></p>
+            </div>
+          </div>
+          <ol id="chips" class="rows"></ol>
+          <p id="ticketHidden" class="t-hidden"></p>
+          <button id="peek" class="btn outline small" type="button"></button>
+        </aside>
+
+        <div class="actions">
+          <button id="serve" class="btn primary big" type="button"><span id="serveLabel"></span><i class="arrow" aria-hidden="true"></i></button>
+          <button id="dump" class="btn ghost" type="button"></button>
+          <p id="hint" class="hint"></p>
+        </div>
+      </section>
+
+      <section id="memo" class="overlay" role="dialog" aria-modal="true" aria-labelledby="memoTitle" hidden>
+        <div class="sheet memo-card">
+          <p id="memoTitle" class="kicker red"></p>
+          <h2 id="memoName" class="sheet-title"></h2>
+          <ul id="memoList" class="memo-list"></ul>
+          <p id="memoMethod" class="memo-method"></p>
+          <div class="timer" aria-hidden="true"><i id="memoBar"></i></div>
+          <button id="memoGo" class="btn primary" type="button"></button>
+        </div>
+      </section>
+
+      <section id="result" class="overlay" role="dialog" aria-modal="true" aria-labelledby="resTitle" hidden>
+        <div class="sheet result">
+          <div class="res-hero">
+            <p id="resName" class="kicker"></p>
+            <h2 id="resTitle"></h2>
+            <div id="resStars" class="res-stars" aria-hidden="true"></div>
+            <p id="resAcc" class="res-acc"></p>
+            <p id="resNew" class="res-new" hidden></p>
+          </div>
+          <div class="res-body">
+            <ul id="resItems" class="res-items"></ul>
+            <p id="resPeek" class="res-note" hidden></p>
+            <div class="res-fact">
+              <b id="resFactT"></b>
+              <p id="resFact"></p>
+            </div>
+            <div class="res-actions">
+              <button id="resNext" class="btn primary" type="button"></button>
+              <button id="resAgain" class="btn ghost" type="button"></button>
+              <button id="resMenu" class="btn ghost" type="button"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="sr-only" id="live" aria-live="polite" aria-atomic="true"></div>
+    </div>
+    <noscript>Mixology needs JavaScript.</noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
