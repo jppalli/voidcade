@@ -1094,6 +1094,18 @@ body {
   background: rgba(200,16,46,0.12);
   border-color: rgba(200,16,46,0.4);
 }
+.kitkat-art {
+  display: grid; place-items: center;
+  background:
+    repeating-linear-gradient(115deg, rgba(255,255,255,0.06) 0 14px, transparent 14px 44px),
+    linear-gradient(160deg, #ee0a31, #a3001f);
+}
+.kk-draw { width: 70%; height: 70%; transform: rotate(-12deg); filter: drop-shadow(0 8px 10px rgba(60,0,10,0.45)); }
+.game-tag-kitkat {
+  color: #ff6b7f;
+  background: rgba(228,0,43,0.12);
+  border-color: rgba(228,0,43,0.4);
+}
 .dominoku-art {
   display: grid; place-items: center;
   background: radial-gradient(circle at 50% 20%, rgba(255,255,255,0.6), transparent 62%), #f1efe9;

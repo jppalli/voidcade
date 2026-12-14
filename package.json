@@ -27,7 +27,8 @@
     "dev:needle": "npm run dev --workspace=needle",
     "dev:common-thread": "npm run dev --workspace=common-thread-solitaire",
     "dev:dominoku": "npm run dev --workspace=dominoku",
-    "dev:mixology": "npm run dev --workspace=mixology"
+    "dev:mixology": "npm run dev --workspace=mixology",
+    "dev:kitkat-break": "npm run dev --workspace=kitkat-break"
   },
   "dependencies": {
     "@arcade/ads": "*"
