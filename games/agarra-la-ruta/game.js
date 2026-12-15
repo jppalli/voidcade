@@ -9,7 +9,9 @@ function gradient(y,h,...colors){
  colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g
 }
 function layer(w,h){let el=document.createElement('canvas');el.width=w;el.height=h;c=el.getContext('2d');return el}
-const runUp=360,signLead=255
+// The Buenos Aires exit is a longer warm-up stretch before the first fork.
+// The starting clock grows by the time that extra road takes at top speed.
+const runUp=900,signLead=255,departureTime=34+Math.round((runUp-360)/71)
 let first=0,openingSide=0,yaw=0,routes=[],drift=0,skid=false,rev=0,station=0
 
 function makePalm(){
@@ -434,10 +436,14 @@ function forkDistance(s){return s-clamp(Math.round(s/1500),0,atlas.length-2)*150
 function path(s){
  const a=forkDistance(s)
  let p=(42*sin(s/102-1.6)+83*sin(s/179+.7)+13*sin(s/59-.3))*blend((a<0?-a-275:a-150)/360)
- if(s<0)return 0
+ if(s<0)return departureBends(s)
  p+=openingSide*branch(s,0)
  for(let i=0;i<routes.length;i++)p+=routes[i]*branch(s,(i+1)*1500)
  return p
+}
+// Gentle sweepers leaving the city: straight off the grid, straight again for the fork approach.
+function departureBends(s){
+ return (30*sin(s/131+.4)+12*sin(s/71-1))*blend((s+runUp-90)/170)*blend((-s-signLead-120)/170)
 }
 function junction(s){
  const a=forkDistance(s),gate=s-a
@@ -515,7 +521,7 @@ function road(){
  // Draw uphill from the camera, retaining the nearest visible slice at each crest.
  let clip=[]
  for(let i=430;i>=4;i--){
- let d=k/i,p=project(d),w=F/d*5.5,n=128+floor((z+d)/3),stripe=n%2
+ let d=k/i,p=project(d),w=F/d*5.5,n=1024+floor((z+d)/3),stripe=n%2
  let limit=max(0,floor(elevation(d)))
  clip[i]=top
  if(limit>=top)continue
@@ -639,6 +645,7 @@ function road(){
  poly(col,right,y-a*s,next,elevation(d-4)-a*F/(d-4),next,elevation(d-4)-b*F/(d-4),right,y-b*s)
  }}
  const distance=Math.round(n*4-stage*1500)
+ if(stage===0&&distance<0){departureProp(n*4,px,y,s);continue}
  if(z<0||distance<0||distance>=1496)continue
  const warning=bends.find(b=>n*4===b.warning)
  if(warning){bendSign(px,y,s,warning);continue}
@@ -689,6 +696,28 @@ function road(){
  c.save();c.translate(base,y);c.scale(size,size);wayside(kind,n);c.restore()
  }
  }
+}
+
+// Street lamps, flags and a distance board along the way out of Buenos Aires.
+function departureProp(at,px,y,s){
+ if(at<-runUp+24||at>-signLead-30)return
+ if(at===-runUp+300){
+ c.save();c.translate(px-s*8.5,y);c.scale(s*.056,s*.056)
+ rect(-3,-92,6,92,'#384767')
+ rect(-58,-112,116,54,'#fff');rect(-56,-110,112,50,'#116a50')
+ c.fillStyle='#fff';c.font='17px Arcade';c.textAlign='center'
+ c.fillText('CÓRDOBA 700 km',0,-91,104)
+ c.fillText('MAR DEL PLATA 400 km',0,-71,104)
+ c.restore();return
+ }
+ const n=at/4
+ let kind=n%28===0?'flag':n%7===0?'lamp':''
+ if(!kind)return
+ const side=n%14===0?-1:1
+ const base=px+side*s*9.2
+ if(base<-s*3||base>W+3*s)return
+ const size=s*.042
+ c.save();c.translate(base,y);c.scale(size,size);wayside(kind,n);c.restore()
 }
 
 const coachLength=11
@@ -903,7 +932,7 @@ function populate(){
  const length=truck==='cargo'?20:truck==='tank'?17:bus?coachLength:0
  const cruise=truck?22:bus?24:22+((i*7)%13)
  const col=truck?['#cb4327','#2674ab','#e99b2b'][floor(i/10)]:colors[i%5]
- traffic.push({bus,truck,length,x:length?3.58:((i*5+floor(i/3))%3-1)*3.58,z:65+i*64,v:cruise,cruise,col})
+ traffic.push({bus,truck,length,x:length?3.58:((i*5+floor(i/3))%3-1)*3.58,z:425-runUp+i*64,v:cruise,cruise,col})
  }
 }
 function pixelPass(){
@@ -1258,7 +1287,7 @@ let explored={}
 try{explored=JSON.parse(localStorage.sunsetArgentinaV2||'{}')||{}}catch{}
 function choices(i){return i===0?2+first*2:6+first*4+(routes[0]>0?2:0)}
 function decisionAhead(){
- return z<0?-z:stage<atlas.length-2&&z>=(stage+1)*1500-signLead-66?(stage+1)*1500-z:0
+ return z<0?(-z<=signLead+66?-z:0):stage<atlas.length-2&&z>=(stage+1)*1500-signLead-66?(stage+1)*1500-z:0
 }
 function selectedSide(){return openingSide?(x<0?-1:1):(x>.15?1:-1)}
 function destinations(gate){
@@ -1580,7 +1609,7 @@ function setMode(m){
 function start(){
  audioOn()
  if(mode==='pause'){setMode('drive');return}
- drift=0;resetRoute();yaw=0;first=openingSide=x=turn=stage=hit=passed=0;z=-runUp;time=34;countdown=3;spin=shoulder=0;skid=false;v=0;makeSky();populate()
+ drift=0;resetRoute();yaw=0;first=openingSide=x=turn=stage=hit=passed=0;z=-runUp;time=departureTime;countdown=3;spin=shoulder=0;skid=false;v=0;makeSky();populate()
  cleanTurns=0;prepareBends()
  setMode('drive');refreshHUD();note(360,360,.23,.09,'square')
 }
@@ -1729,9 +1758,31 @@ window.onkeydown=e=>{
  keys.add(k)
 }
 window.onkeyup=e=>keys.delete(e.key.toLowerCase())
-for(let b of document.querySelectorAll('[data-key]')){
- b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(b.dataset.key);b.classList.add('active')}
- b.onlostpointercapture=()=>{keys.delete(b.dataset.key);b.classList.remove('active')}
+// Touch pads: each finger owns one pad and can slide between its two buttons
+// (left/right, brake/accelerator) without lifting.
+const touchKeys=new Map()
+function syncTouch(){
+ const held=new Set(touchKeys.values())
+ for(const b of document.querySelectorAll('#mobile [data-key]')){
+ const k=b.dataset.key,on=held.has(k)
+ if(on&&!b.classList.contains('active')){keys.add(k);navigator.vibrate?.(8)}
+ if(!on&&b.classList.contains('active'))keys.delete(k)
+ b.classList.toggle('active',on)
+ }
+}
+function padKey(pad,e){
+ let best,gap=Infinity
+ for(const b of pad.querySelectorAll('[data-key]')){
+ const r=b.getBoundingClientRect(),dx=e.clientX<r.left?r.left-e.clientX:e.clientX>r.right?e.clientX-r.right:0
+ if(dx<gap){gap=dx;best=b}
+ }
+ return best?.dataset.key
+}
+for(const pad of document.querySelectorAll('#mobile .pad')){
+ pad.onpointerdown=e=>{e.preventDefault();pad.setPointerCapture(e.pointerId);touchKeys.set(e.pointerId,padKey(pad,e));syncTouch()}
+ pad.onpointermove=e=>{if(touchKeys.has(e.pointerId)){touchKeys.set(e.pointerId,padKey(pad,e));syncTouch()}}
+ pad.onlostpointercapture=pad.onpointercancel=e=>{touchKeys.delete(e.pointerId);syncTouch()}
+ pad.oncontextmenu=e=>e.preventDefault()
 }
 window.onblur=()=>{if(mode==='drive')pause()}
 window.onresize=resize
