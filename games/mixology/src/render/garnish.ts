@@ -2,29 +2,71 @@ import type { GarnishKind } from '../data/recipes';
 import { easeOutBack, clamp } from '../game/color';
 import type { GlassView } from './glassRender';
 
-/** Draws the garnish perched on the rim. `p` runs 0 to 1 as it drops into place. */
+/** Where the garnish hooks onto the glass: the right-hand edge of the rim. */
+export function garnishAnchor(g: GlassView): { x: number; y: number } {
+  return { x: g.cx + g.rad(1), y: g.y(1) };
+}
+
+/**
+ * Draws the garnish slotted onto the rim edge, half inside and half outside the
+ * glass, so it reads as hooked on rather than floating over the drink.
+ * `p` runs 0 to 1 as it drops into place.
+ */
 export function drawGarnish(ctx: CanvasRenderingContext2D, kind: GarnishKind, g: GlassView, p: number): void {
   if (p <= 0) return;
   const s = Math.max(0.5, g.s);
-  const e = easeOutBack(p);
-  const ax = g.cx + g.rad(1) * 0.58;
-  const ay = g.y(1) + g.ry(1) * 0.6;
+  const e = easeOutBack(clamp(p, 0, 1));
+  const a = garnishAnchor(g);
+  const fall = (1 - e) * 80 * s;
+  const swing = (1 - e) * -0.5;
   ctx.save();
   ctx.globalAlpha = clamp(p * 3, 0, 1);
-  ctx.translate(ax, ay - (1 - e) * 70 * s);
-  if (kind === 'orange-slice') slice(ctx, g, s);
-  else if (kind === 'orange-peel') peel(ctx, s);
-  else pineapple(ctx, s);
+  if (kind === 'orange-peel') {
+    // The twist hooks over the rim and drapes down the outside.
+    ctx.translate(a.x - 24 * s, a.y - fall);
+    ctx.rotate(swing);
+    peel(ctx, s);
+  } else {
+    ctx.translate(a.x, a.y - fall);
+    ctx.rotate(swing);
+    if (kind === 'orange-slice') slice(ctx, g, s);
+    else pineapple(ctx, s);
+  }
+  ctx.restore();
+  // Once seated, the front lip of the rim crosses the fruit, selling the notch.
+  if (kind !== 'orange-peel' && p > 0.75) rimLip(ctx, g, clamp((p - 0.75) * 4, 0, 1));
+}
+
+/** Redraws the short stretch of front rim and wall that passes in front of the fruit. */
+function rimLip(ctx: CanvasRenderingContext2D, g: GlassView, k: number): void {
+  const r = g.rad(1);
+  const y1 = g.y(1);
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = `rgba(255,255,255,${0.55 * k})`;
+  ctx.lineWidth = Math.max(1.2, g.wall * 0.8);
+  ctx.beginPath();
+  ctx.ellipse(g.cx, y1, r, g.ry(1), 0, -0.05, 0.42);
+  ctx.stroke();
+  ctx.strokeStyle = `rgba(255,255,255,${0.28 * k})`;
+  ctx.lineWidth = Math.max(1, g.wall * 0.6);
+  ctx.beginPath();
+  ctx.moveTo(g.cx + r, y1);
+  ctx.lineTo(g.cx + g.rad(0.9), g.y(0.9));
+  ctx.stroke();
   ctx.restore();
 }
 
 function slice(ctx: CanvasRenderingContext2D, g: GlassView, s: number): void {
-  const R = Math.min(g.rad(1) * 0.62, 36 * s);
-  ctx.rotate(-0.32);
-  // Soft shadow where the slice meets the glass.
-  ctx.fillStyle = 'rgba(0,0,0,0.18)';
+  const R = clamp(g.rad(1) * 0.6, 26 * s, 34 * s);
+  // Lean slightly outward and drop the flat edge below the rim so the glass
+  // wall passes through the slit.
+  ctx.rotate(0.2);
+  ctx.translate(R * 0.05, R * 0.3);
+  // Soft shadow along the cut edge.
+  ctx.fillStyle = 'rgba(0,0,0,0.2)';
   ctx.beginPath();
-  ctx.ellipse(0, 3, R * 1.02, R * 0.16, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 2, R, R * 0.12, 0, 0, Math.PI * 2);
   ctx.fill();
 
   const half = (r: number, fill: string | CanvasGradient) => {
@@ -89,6 +131,9 @@ function pineapple(ctx: CanvasRenderingContext2D, s: number): void {
     ctx.fill();
     ctx.restore();
   };
+  // Wedge straddles the rim edge, leaning outward a touch.
+  ctx.rotate(0.14);
+  ctx.translate(0, 6 * s);
   leaf(-0.7, 46 * s, '#2f7a2e');
   leaf(0.7, 46 * s, '#2f7a2e');
   leaf(-0.3, 58 * s, '#3f9a3a');

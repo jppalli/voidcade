@@ -202,6 +202,7 @@ function startRecipe(id: string): void {
   scene.onIceLand = () => clink(0.7);
   scene.onStirStart = () => stirSound();
   scene.onServed = finishServe;
+  scene.onGarnish = () => clink(0.45);
   scene.selected = mode === 'guided' ? recipe.steps[0].ing : null;
   scene.showHold = mode === 'guided' && !progress.seenHold;
   setScreen('play');

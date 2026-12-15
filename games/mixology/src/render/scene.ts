@@ -8,7 +8,7 @@ import { pick, t } from '../i18n';
 import { Background } from './background';
 import { bottleSize, drawBottle } from './bottles';
 import { drawFloatTexts, Particles, WaveSurface, type FloatText } from './fx';
-import { drawGarnish } from './garnish';
+import { drawGarnish, garnishAnchor } from './garnish';
 import { drawGlassBack, drawGlassFront, drawLiquid, GlassView, type Band } from './glassRender';
 import { drawIce, makeIce, updateIce, type Cube } from './ice';
 
@@ -63,6 +63,7 @@ export class Scene {
   onIceLand?: () => void;
   onStirStart?: () => void;
   onServed?: () => void;
+  onGarnish?: () => void;
 
   private readonly bg = new Background();
   private readonly waves = new WaveSurface();
@@ -299,9 +300,8 @@ export class Scene {
         if (this.phaseT >= GARNISH_DUR) {
           this.next('hold');
           this.waves.slosh(5);
-          const topY = g.topY;
-          this.sparkleAt(g.cx, topY + 10, 10 + this.stars * 12);
-          if (this.stars === 3) this.confetti(g.cx, topY);
+          this.celebrate(g);
+          this.onGarnish?.();
         }
       } else if (this.phase === 'hold' && this.phaseT >= HOLD_DUR) {
         this.next('done');
@@ -315,13 +315,45 @@ export class Scene {
     this.phaseT = 0;
   }
 
-  private confetti(x: number, y: number): void {
-    const colors = ['#ff4d5e', '#ffb02e', '#ffe45e', '#7be0a6', '#6fb7ff', '#d58bff'];
-    const n = this.reduced ? 18 : 60;
+  /**
+   * Serve moment, scaled by stars: the garnish expresses a mist of orange oil
+   * over the drink, the rim rings and glints like a toast, and a perfect serve
+   * adds a burst of Campari red, orange and cream confetti.
+   */
+  private celebrate(g: GlassView): void {
+    const stars = this.stars;
+    const s = Math.max(0.6, g.s);
+    const a = garnishAnchor(g);
+    const y1 = g.y(1);
+    const cut = this.reduced ? 3 : 1;
+
+    // Citrus mist sprayed from the garnish across the surface.
+    const mist = Math.ceil((14 + stars * 8) / cut);
+    for (let i = 0; i < mist; i++) {
+      const ang = Math.PI + (Math.random() - 0.35) * 0.9;
+      const v = (90 + Math.random() * 160) * s;
+      this.parts.spawn({ kind: 'drop', x: a.x, y: a.y - 6 * s, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v - 60 * s, max: 0.35 + Math.random() * 0.35, r: (0.7 + Math.random() * 1.2) * s, color: Math.random() < 0.7 ? 'rgba(255,170,40,0.85)' : 'rgba(255,236,190,0.9)' });
+    }
+    if (stars === 0) return;
+
+    // Toast: a ring off the rim and a shine on the glass.
+    this.parts.spawn({ kind: 'ring', x: g.cx, y: y1, r: g.rad(1), squash: g.ry(1) / g.rad(1), max: 0.7, color: '#fff3e0' });
+    this.parts.spawn({ kind: 'glint', x: g.cx - g.rad(1) * 0.62, y: y1 - g.ry(1) * 0.5, r: 24 * s, max: 0.7, rot: 0.2, color: '#fffaf0' });
+    if (stars >= 2) {
+      this.parts.spawn({ kind: 'ring', x: g.cx, y: y1, r: g.rad(1) * 1.02, squash: g.ry(1) / g.rad(1), max: 1.0, color: '#ffb347' });
+      this.parts.spawn({ kind: 'glint', x: a.x + 4 * s, y: a.y - 24 * s, r: 22 * s, max: 0.8, rot: -0.1, color: '#ffe6b0' });
+    }
+    this.sparkleAt(g.cx, g.topY + 8, stars * 6, '#ffd98a');
+    if (stars < 3) return;
+
+    // Perfect serve: confetti fans up from both sides of the rim.
+    const colors = ['#c8102e', '#e3173a', '#ff9a10', '#ffd98a', '#fff3e0'];
+    const n = Math.ceil(40 / cut);
     for (let i = 0; i < n; i++) {
-      const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2;
-      const v = 160 + Math.random() * 360;
-      this.parts.spawn({ kind: 'conf', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, max: 1.8 + Math.random(), r: 3 + Math.random() * 3, color: colors[i % colors.length], rot: Math.random() * 6, vr: (Math.random() - 0.5) * 12 });
+      const side = i % 2 === 0 ? -1 : 1;
+      const ang = -Math.PI / 2 + side * (0.25 + Math.random() * 0.6);
+      const v = 220 + Math.random() * 280;
+      this.parts.spawn({ kind: 'conf', x: g.cx + side * g.rad(1) * 0.9, y: y1, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, max: 1.6 + Math.random() * 0.8, r: 2.5 + Math.random() * 2.5, color: colors[i % colors.length], rot: Math.random() * 6, vr: (Math.random() - 0.5) * 10 });
     }
   }
 

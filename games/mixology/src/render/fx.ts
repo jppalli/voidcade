@@ -46,7 +46,8 @@ export class WaveSurface {
   }
 }
 
-export type ParticleKind = 'drop' | 'spark' | 'bubble' | 'mote' | 'conf';
+/** `ring` is an expanding rim ellipse (r = half-width, squash = height ratio); `glint` is a four-ray shine. */
+export type ParticleKind = 'drop' | 'spark' | 'bubble' | 'mote' | 'conf' | 'ring' | 'glint';
 
 export interface Particle {
   kind: ParticleKind;
@@ -60,6 +61,7 @@ export interface Particle {
   color: string;
   rot: number;
   vr: number;
+  squash: number;
 }
 
 export class Particles {
@@ -77,6 +79,7 @@ export class Particles {
       color: '#fff',
       rot: 0,
       vr: 0,
+      squash: 1,
       ...p,
     });
     const last = this.list[this.list.length - 1];
@@ -134,6 +137,38 @@ export class Particles {
         }
         ctx.closePath();
         ctx.fill();
+      } else if (p.kind === 'ring') {
+        const grow = 1 + (1 - k) * 0.4;
+        ctx.globalAlpha = 0.7 * k * k;
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 0.6 + 2.4 * k;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.r * grow, p.r * p.squash * grow, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (p.kind === 'glint') {
+        const env = Math.sin(k * Math.PI);
+        const r = p.r * env;
+        ctx.globalCompositeOperation = 'lighter';
+        const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 0.6);
+        glow.addColorStop(0, `rgba(255,240,215,${0.7 * env})`);
+        glow.addColorStop(1, 'rgba(255,240,215,0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.rotate(p.rot);
+        ctx.globalAlpha = env;
+        ctx.fillStyle = p.color;
+        for (let i = 0; i < 4; i++) {
+          const len = i % 2 === 0 ? r : r * 0.55;
+          ctx.rotate(Math.PI / 2);
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.06, 0);
+          ctx.lineTo(0, -len);
+          ctx.lineTo(r * 0.06, 0);
+          ctx.closePath();
+          ctx.fill();
+        }
       } else if (p.kind === 'mote') {
         ctx.globalAlpha = 0.5 * Math.sin(k * Math.PI);
         ctx.fillStyle = p.color;
