@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Kia Sorento • Agarrá la Ruta</title>
+<meta name="description" content="Recorré la Argentina con la nueva Kia Sorento. Elegí tu ruta y llegá antes de que se termine el tiempo."><style>
+*{box-sizing:border-box;touch-action:none;user-select:none}
+body{margin:0;background:#170f38;color:#fff4d8;font:bold 16px monospace;overflow:hidden}
+main{position:relative;height:100dvh}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+header,footer,#go,#title,#hud,#notice,#mobile{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+header,footer,#hud,#mobile{display:flex;align-items:center;justify-content:space-between;width:94%}
+header{top:4%;z-index:2}
+.brand{font:italic 1000 clamp(14px,2.4vh,25px) Arial,sans-serif;letter-spacing:1px;text-shadow:1px 2px #291453}
+.brand b{color:#5fffee}
+.brand i{display:inline-block;width:1.55em;height:.8em;transform:skew(-22deg);margin-right:7px;background:linear-gradient(90deg,#ff4586 23%,transparent 23% 36%,#ff983e 36% 60%,transparent 60% 73%,#ffe95b 73%)}
+button{color:white;cursor:pointer;background:#201442b5;border:1px solid #fff6;border-radius:8px;font:bold 16px monospace;min-width:40px;height:40px;display:inline-grid;place-items:center;vertical-align:middle}
+button:hover,button.active{background:#562464}
+button:active{translate:0 2px}
+svg{fill:currentColor;width:22px}
+[hidden]{display:none!important}
+
+
+
+#go{bottom:8.6%;background:#ffe04d;color:#27103e;border:2px solid #2b1541;border-radius:6px;box-shadow:inset 0 3px #fff99f,0 4px #ff793b,0 7px #27143a;min-width:min(76vw,34vh);height:7.7vh;font:1000 italic clamp(15px,2.8vh,30px) Arial,sans-serif;letter-spacing:1px;padding:0 25px;transform:translateX(-50%) skew(-9deg)}
+#go:hover{background:#fff48d}
+footer{justify-content:center;bottom:2%;gap:2em;font-size:clamp(11px,1.8vh,20px);text-shadow:0 2px 2px #190e32}
+kbd{background:#221733d9;border:1px solid #ffffff99;padding:1px 5px;border-radius:4px}
+#hud{top:4%;align-items:start;pointer-events:none;width:94%;padding-right:150px;font:900 italic clamp(19px,4.7vh,56px) Arial,sans-serif;text-shadow:2px 3px #311141}
+#hud small{font:bold .42em monospace;letter-spacing:.1em;display:block;color:#ffef83;text-shadow:1px 2px #311141}
+#bar{position:absolute;top:0;left:0;height:5px;background:#67fffa}
+#notice{top:24%;font:1000 italic min(5vh,6vw) Arial,sans-serif;text-align:center;text-shadow:2px 3px #451341;white-space:pre-line}
+#mobile{bottom:4%;display:none}
+#mobile button{height:clamp(50px,10vh,90px);width:min(20vw,105px);font-size:clamp(13px,2.3vh,24px)}
+#mobile button:last-child{background:#008c9ad9}
+.racing .brand,.racing footer{display:none}.racing header{justify-content:end}
+.touch{display:none}
+@media(pointer:coarse),(max-width:680px){.racing #mobile{display:flex}footer span,#full{display:none}.touch{display:inline}#hud{padding-right:100px;font-size:min(6vw,5vh)}}
+@media(max-aspect-ratio:4/5){#go{bottom:11%}footer{bottom:5%}#hud{top:12%;padding:0 5%;font-size:7vw}#notice{top:28%}}
+@media(max-height:500px){footer{display:none}#go{height:10vh;bottom:5%}header{top:2%}button{height:32px;min-width:32px}}
+
+.brand{display:flex;align-items:center;gap:14px}
+.brand svg{width:clamp(62px,11vh,115px)}
+.brand strong{border-left:1px solid #fff9;padding-left:14px;letter-spacing:.2em;font:600 normal clamp(13px,2.1vh,21px) Arial,sans-serif}
+#tagline,#paint,#actions{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;display:flex;align-items:center;gap:10px}
+#tagline{top:3.1%;font:700 clamp(12px,2vh,21px) Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;text-shadow:1px 2px #321442}
+#paint{bottom:19.8%;background:#10182eef;padding:1px 4px;border-radius:20px;font:600 clamp(12px,1.9vh,18px) Arial,sans-serif}
+#paint button{background:transparent;border:none;height:clamp(26px,4.6vh,42px);font-size:23px}
+#paint button:hover{color:#ffe35e}
+#paintName{min-width:9em;text-align:center}
+#chip{width:16px;height:16px;border:1px solid white;border-radius:50%}
+#actions{bottom:19.6%}
+#actions a,#save{color:#fff;background:#071727;border:1px solid #ffffff80;border-radius:6px;padding:0 16px;height:clamp(34px,6vh,52px);font:600 clamp(12px,1.95vh,20px) Arial,sans-serif;display:grid;place-items:center;text-decoration:none}
+#actions a{color:#071727;background:#fff}
+#actions a:hover,#save:hover{background:#ffde56;color:#071727}
+#notice{top:16%;line-height:1.2}
+#hud{padding-right:205px}
+.racing #lang{display:none}
+.racing #hud{padding-right:155px}
+#go{background:#fff;font-style:normal;transform:translateX(-50%);box-shadow:0 4px #071727;color:#071727}
+#go:hover{background:#ffe268}
+@media(max-width:760px){.brand strong{display:none}#tagline{top:10%}.racing #hud{padding-right:104px}#notice{top:22%}}
+@media(max-aspect-ratio:4/5){.racing #hud{padding:0 3%}#notice{top:24%}}
+@media(max-height:500px){#paint,#actions{bottom:17%}#tagline{display:none}#notice{top:18%}}
+
+
+#notice{font-family:Arial,sans-serif;font-style:normal;font-size:min(4.5vh,6vw);text-shadow:1px 2px 3px #20102c}
+#actions{gap:6px}
+#actions a,#save{padding:0 10px}
+#hud{font-style:normal}
+#hud small{color:white}
+#paint{bottom:19.1%}
+
+#go{font-size:clamp(14px,2.45vh,28px)}
+@media(max-width:760px){#tagline{top:9%}}
+@media(max-height:500px){#paint,#actions{bottom:16%}}
+#notice:not(:empty){width:max-content;max-width:96vw;padding:9px 16px;border-radius:10px;background:#071727df;font-size:min(3.9vh,5vw);line-height:1.35;text-shadow:none}
+
+@media(max-width:460px){#actions a,#save{font-size:3.3vw;padding:0 2vw}footer{font-size:2.55vw}#tagline{font-size:3vw}#notice{top:26%}}
+@media(max-height:500px){#actions a,#save{height:8vh}#paint button{height:7vh}}
+#hud{font-family:Consolas,monospace;font-style:italic;letter-spacing:1px;color:#fffb55;text-shadow:3px 3px #201440,-2px -2px #201440}
+#hud small{color:white;text-shadow:2px 2px #201440,-1px -1px #201440}
+#tagline,.brand{text-shadow:2px 2px #191861,-1px -1px #191861}
+#go{background:#ffdf36;box-shadow:inset 0 4px #fff5a4,0 4px #fa4a22,0 7px #180f39;font-style:italic;transform:translateX(-50%) skew(-9deg)}
+
+
+.racing #notice:not(:empty){background:none;color:#fff844;text-shadow:3px 3px #2c093a,-2px -2px #2c093a;font:italic 1000 min(4vh,5vw) monospace}
+#paint #radio{font:bold clamp(11px,1.9vh,18px) monospace;color:#74fff4;border-right:1px solid #fff6;border-radius:0;padding:0 12px}
+#paint{gap:4px}
+@media(max-width:500px){#paint{font-size:11px;gap:0}#paint #radio{font-size:11px;padding:0 7px}#paint button{min-width:28px}#paintName{min-width:8.6em}}
+#mobile{bottom:1.6%}
+#mobile div{display:flex;gap:1vw}
+#mobile button{width:min(17vw,105px);height:min(9vh,84px);font-size:clamp(11px,3vw,18px);padding:0}
+#mobile [data-key="arrowup"]{background:#057d57}
+#mobile [data-key="arrowdown"]{background:#a02948}
+#mobile button.active{background:#fff;color:#10142a}
+@font-face{font-family:Arcade;src:url(Jersey10.ttf) format("truetype");font-display:swap}
+body,body main :is(button,kbd,footer,small,#tagline,#mission,#notice,#hud,#paint,#actions a,.brand,.brand strong,#go,#radio,#mobile button,#save,#notice:not(:empty)){
+ font-family:Arcade,monospace!important;font-weight:400!important;font-style:normal!important;letter-spacing:.035em}
+button,#actions a,#paint,#mission,kbd{border-radius:0!important}
+header button,#mobile button,#actions a,#save,#mission,#paint,#summary,#replay{border:2px solid #9fa4fd;box-shadow:0 4px #0a0824,inset 0 2px #ffffff28}
+#go{font-size:clamp(20px,3.8vh,40px);transform:translateX(-50%);border:3px solid #1f113c}
+#mission,footer,#paint,#paint #radio,#actions a,#save{font-size:clamp(16px,2.7vh,28px)}
+#paintName{min-width:6.5em}
+#tagline,.brand strong{font-size:min(3vh,3vw)}
+#hud small{font-size:.57em}
+#notice:not(:empty),.racing #notice:not(:empty){border:3px solid #ffdf57;box-shadow:0 4px #231338;background:#141333ed;border-radius:0;color:#ffeb74;font-size:min(5vh,5vw);text-shadow:2px 2px #48124e;padding:3px 14px}
+#summary{position:absolute;left:50%;transform:translateX(-50%);text-align:center;background:#101539;color:#fff4d8}
+
+
+
+
+
+
+
+.brand{color:#fff;filter:drop-shadow(0 2px 2px #15122a70);gap:clamp(7px,1vw,17px)}
+.brand svg{width:clamp(70px,min(10vw,14vh),148px);fill:currentColor}
+.brand strong,.cover .brand strong{display:block;font-size:clamp(15px,min(2vw,3vh),28px);letter-spacing:.11em;padding-left:clamp(7px,1vw,17px);line-height:1.15}
+@media(max-width:540px){.brand strong,.cover .brand strong{display:none}.brand svg{width:min(23vw,95px)}}
+.finished :is(#notice,footer,#tagline){display:none}
+.finished #screen{filter:brightness(.34)}
+.finished main{--panel:min(94vw,143vh);--btn:min(36vw,51vh)}
+#summary{display:flex;align-items:center;width:var(--panel);top:15%;height:75vh;background:#0b1536;border:3px solid #6be7ff;box-shadow:0 6px #0e0a25}
+#replay{display:block;position:relative;width:55%;height:100%;padding:0;border:0;box-shadow:none;background:#102753}
+#map{object-fit:contain}
+#replay span{position:absolute;bottom:4%;left:4%;font-size:min(3.2vh,2.4vw);color:#affbff;background:#0b1536;padding:2px 9px}
+#replay:hover span{color:#ffdc45}
+#stats{width:45%;align-self:flex-start;margin-top:8vh;text-align:center;padding:0 2%;line-height:1}
+#stats strong,#stats b{display:block;font-weight:400}
+#outcome{font-size:min(3.1vh,2.1vw);color:#6af4ed;letter-spacing:.08em}
+#mileage{font-size:min(10.5vh,6.6vw);color:#ffdf36;text-shadow:0 .06em #a83b37;white-space:nowrap;margin:.12em 0 .24em}
+#journey{font-size:min(3.6vh,2.5vw);color:#fff4db;line-height:1.06;text-wrap:balance}
+.finished #go,.finished #actions{left:calc(50% + var(--panel)*.275);width:var(--btn);min-width:0}
+.finished #go{bottom:30%;height:9vh;font-size:min(4.5vh,3vw);padding:0}
+.finished #actions{bottom:18%;gap:min(1vw,1.3vh)}
+.finished #actions>*{flex:1;padding:0;height:7vh;font-size:min(2.85vh,1.94vw);background:#19264c;color:#fff;border:2px solid #607caa}
+.finished #actions>*:hover{color:#171335;background:#7af3f0}
+#sharePanel{background:#0b1536;color:white;border:3px solid #72ebff;width:min(92vw,440px);padding:16px;text-align:center;font:23px Arcade}
+#sharePanel::backdrop{background:#060821dc}
+#sharePanel img{display:block;margin:auto;max-height:53vh;max-width:100%;image-rendering:pixelated}
+#sharePanel button{margin:8px 2px 0;padding:0 .6em;font-size:20px;border:2px solid #738bca}
+#sharePanel #download{background:#ffde41;color:#171335}
+#shareStatus{display:block;font-size:18px;margin-top:10px;user-select:text;touch-action:auto}
+@media(max-aspect-ratio:1/1){
+ .finished main{--panel:min(94vw,69vh);--btn:min(77vw,56vh)}
+ #summary{flex-direction:column;top:12%;height:84vh}
+ #replay{width:100%;height:50%}
+ #replay span{font-size:min(4vw,2.3vh)}
+ #stats{width:100%;margin-top:2vh}
+ #outcome{font-size:min(4.5vw,2.4vh)}
+ #mileage{font-size:min(13vw,6.7vh);margin:.04em 0 .1em}
+ #journey{font-size:min(5.2vw,2.8vh)}
+ .finished #go,.finished #actions{left:50%}
+ .finished #go{bottom:15%;height:7vh;font-size:min(7vw,4vh)}
+ .finished #actions{bottom:6.5%}
+ .finished #actions>*{height:5.7vh;font-size:min(4.6vw,2.5vh)}
+}
+@media(max-height:500px){.finished header{top:1%}}
+#gameName{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cover footer,.cover #tagline,.cover #full{display:none}
+.cover #go{bottom:9%;height:8.5vh;min-height:40px;min-width:min(65vw,31vh);font-size:clamp(23px,4.6vh,45px);box-shadow:inset 0 4px #fff9a7,0 4px #fa6b23,0 7px #180f39}
+.cover .brand strong{display:block;font-size:clamp(15px,2.7vh,26px)}
+.cover #sound{background:transparent;border:0;box-shadow:none}
+
+
+@media(max-height:500px){.cover #go{min-height:30px;bottom:7%}}
+
+@media(min-aspect-ratio:61/54){
+ .cover #go{left:30.5%;bottom:22%;min-width:min(32vw,36vh);height:9vh}
+}
+.cover #go{transition:filter .15s,translate .15s}
+.cover #go:hover{filter:brightness(1.13);translate:0 -3px}
+.cover #go:active{translate:0 3px}
+
+#radio{display:none}
+.cover #radio{display:inline-block;background:transparent;border:0;box-shadow:none;font-size:clamp(16px,2.7vh,25px);color:#affaff}
+.cover #paint{left:30.5%;bottom:11%;gap:5px;padding:4px 8px;border:0;background:#100e30b8;box-shadow:none}
+.cover #paint button{height:clamp(25px,4.7vh,44px);min-width:0;width:clamp(28px,5vh,48px);padding:4px;border:2px solid transparent}
+.cover #paint button:after{content:'';display:block;width:100%;height:100%;background:var(--swatch);box-shadow:inset 0 3px #ffffff57}
+.cover #paint button[aria-pressed=true]{border-color:#ffdf36}
+.cover #paint button:hover{border-color:white}
+@media(max-aspect-ratio:61/54){
+ .cover #go{bottom:5%;height:8%}
+ .cover #paint{left:50%;bottom:15%}
+}
+@media(max-height:500px) and (min-aspect-ratio:61/54){
+ .cover #paint{bottom:8%}
+}
+</style></head>
+<body><main>
+<canvas id="screen"></canvas>
+<header><div class="brand"><!-- Kia mark via Simple Icons --><svg viewBox="0 9.16 24 5.68" role="img" aria-label="Kia"><path id="kiaMark" d="M13.923 14.175c0 .046.015.072.041.072a.123.123 0 0 0 .058-.024l7.48-4.854a.72.72 0 0 1 .432-.13h1.644c.252 0 .422.168.422.42v3.139c0 .38-.084.6-.42.801l-1.994 1.2a.137.137 0 0 1-.067.024c-.024 0-.048-.019-.048-.088v-3.663c0-.043-.012-.071-.041-.071a.113.113 0 0 0-.058.024l-5.466 3.551a.733.733 0 0 1-.42.127h-3.624c-.254 0-.422-.168-.422-.422V9.757c0-.033-.015-.064-.044-.064a.118.118 0 0 0-.057.024L7.732 11.88c-.036.024-.046.041-.046.058 0 .014.008.029.032.055l2.577 2.575c.034.034.058.06.058.089 0 .024-.039.043-.084.043H7.94c-.183 0-.324-.026-.423-.125l-1.562-1.56a.067.067 0 0 0-.048-.024.103.103 0 0 0-.048.015l-2.61 1.57a.72.72 0 0 1-.423.122H.425C.168 14.7 0 14.53 0 14.279v-3.08c0-.38.084-.6.422-.8L2.43 9.192a.103.103 0 0 1 .052-.016c.032 0 .048.03.048.1V13.4c0 .043.01.063.041.063a.144.144 0 0 0 .06-.024L9.407 9.36a.733.733 0 0 1 .446-.124h3.648c.252 0 .422.168.422.42l-.002 4.518z"/></svg><strong>ARGENTINA</strong></div><div>
+
+<button id="home" hidden aria-label="Volver al inicio">⌂</button> <button id="pause" aria-label="Pausa" hidden>Ⅱ</button>
+<button id="radio" title="Cambiar música">♫ Brisa FM</button> <button id="sound" aria-label="Sonido"><svg viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z"/><path id="waves" stroke="currentColor" fill="none" stroke-width="2" d="M15 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+<button id="full" aria-label="Pantalla completa"><svg viewBox="0 0 24 24"><path d="M2 2h8v3H5v5H2zm12 0h8v8h-3V5h-5zM2 14h3v5h5v3H2zm17 0h3v5h-8v-3h5z"/></svg></button></div></header>
+<h1 id="gameName">Agarrá la Ruta</h1>
+<div id="hud" hidden><div><small id="timerLabel">TIEMPO</small><span id="time"></span></div><div><small id="stage">COAST</small><span id="distance"></span></div><div><small id="scoreLabel">PUNTOS</small><span id="speed"></span></div></div>
+<div id="bar"></div><div id="notice"></div>
+
+<div id="tagline">Nueva Kia Sorento</div>
+<div id="paint" role="group" aria-label="Color de la Sorento"><button id="sw0"></button><button id="sw1"></button><button id="sw2"></button><button id="sw3"></button></div>
+
+
+<section hidden id="summary">
+<button id="replay" aria-label="Repetir recorrido en el mapa"><canvas id="map" width="370" height="300" aria-label="Mapa del recorrido"></canvas><span>↻ Ver ruta</span></button>
+<div id="stats"><strong id="outcome"></strong><b id="mileage"></b><div id="journey"></div></div>
+</section>
+<dialog id="sharePanel" aria-label="Compartir recorrido"><img id="preview" alt="Postal de tu recorrido"><div id="shareStatus" role="status"></div>
+<button id="download">Guardar postal</button><button id="copy">Copiar texto</button><button id="closeShare">Cerrar</button></dialog>
+<div id="actions"><button id="save">Compartir ↗</button><a id="discover" target="_blank" rel="noopener" href="https://www.kia.com.ar/sorento?utm_source=agarra_la_ruta&amp;utm_medium=game&amp;utm_campaign=sorento">Ver la Sorento ↗</a></div>
+<button id="go">JUGÁ AHORA ▸</button>
+<footer><span><kbd>←</kbd> <kbd>→</kbd> Girá</span><span><kbd>↑</kbd> Acelerá</span><span><kbd>↓</kbd> Frená</span><span class="touch">Mantené GAS para acelerar · FRENO para frenar</span></footer>
+<div id="mobile"><div><button data-key="arrowleft">◀</button> <button data-key="arrowright">▶</button></div><div><button data-key="arrowdown">FRENO</button> <button data-key="arrowup">GAS</button></div></div>
+</main><script src="game.js"></script></body></html>
+
+

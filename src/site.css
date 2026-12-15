@@ -1106,6 +1106,13 @@ body {
   background: rgba(228,0,43,0.12);
   border-color: rgba(228,0,43,0.4);
 }
+.agarra-art { position: relative; overflow: hidden; background: #170f38; }
+.alr-draw { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.game-tag-agarra {
+  color: #5fffee;
+  background: rgba(95,255,238,0.1);
+  border-color: rgba(95,255,238,0.4);
+}
 .dominoku-art {
   display: grid; place-items: center;
   background: radial-gradient(circle at 50% 20%, rgba(255,255,255,0.6), transparent 62%), #f1efe9;
